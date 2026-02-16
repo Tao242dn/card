@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Năm Mới Bính Ngọ 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --tet-red: #d32f2f;
+            --tet-gold: #ffd700;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #1a1a1a;
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Hiệu ứng pháo hoa */
+        #canvas-fireworks {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Container thiệp */
+        .card-container {
+            position: relative;
+            z-index: 10;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card {
+            width: 320px;
+            height: 480px;
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .card.open {
+            transform: rotateY(-180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            border: 5px solid var(--tet-gold);
+        }
+
+        /* Mặt trước thiệp */
+        .card-front {
+            background: linear-gradient(135deg, #d32f2f 0%, #8e0000 100%);
+            color: var(--tet-gold);
+            text-align: center;
+        }
+
+        .card-front h1 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .zodiac-icon {
+            font-size: 80px;
+            margin: 20px 0;
+            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
+            animation: bounce 2s infinite;
+        }
+
+        /* Mặt sau thiệp */
+        .card-back {
+            background: #fff9e6;
+            transform: rotateY(180deg);
+            color: #333;
+            text-align: center;
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+        }
+
+        .card-back h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: var(--tet-red);
+            margin-bottom: 15px;
+        }
+
+        .message {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-style: italic;
+            color: #444;
+        }
+
+        .btn-close {
+            margin-top: 15px;
+            padding: 5px 15px;
+            font-size: 0.75rem;
+            color: #888;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+        }
+
+        .btn-close:hover {
+            background: #eee;
+            color: #555;
+            transform: scale(1.05);
+        }
+
+        .flower {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            transition: opacity 0.8s;
+        }
+
+        .heart {
+            color: #ff4757;
+            font-size: 50px;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <button onclick="startExperience()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full transition-all shadow-lg">
+            Nhấn vào 🧧
+        </button>
+    </div>
+
+    <canvas id="canvas-fireworks"></canvas>
+
+    <div class="card-container" id="cardContainer">
+        <div class="card" id="mainCard">
+            <!-- Mặt trước -->
+            <div class="card-face card-front">
+                <p class="mt-4 font-bold text-xl uppercase tracking-widest">Happy New Year</p>
+                <h1 class="opacity-80">Bính Ngọ 2026</h1>
+                <div class="zodiac-icon">🐎</div>
+                <div class="mt-8 text-sm italic opacity-70">Nhấn để mở lời chúc</div>
+            </div>
+
+            <!-- Mặt sau -->
+            <div class="card-face card-back" onclick="event.stopPropagation(); resetCard()" class="btn-close">
+                <h2>Gửi Em</h2>
+                <div class="message">
+                    "Tết này có lẽ vẫn như mọi năm, 
+                    chỉ khác là năm nay sẽ có em bên cạnh đồng hành cùng anh.
+                    Chúc em năm mới nhiều sức khỏe, vững vàng với những điều mình chọn,
+                    luôn an yên và hạnh phúc trên con đường phía trước."
+                </div>
+                <div class="flex flex-col items-center">
+                    <p class="font-bold text-red-700 text-lg">Yêu em</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nhạc nền Pháo hoa -->
+
+    <script>
+        const canvas = document.getElementById('canvas-fireworks');
+        const ctx = canvas.getContext('2d');
+        const card = document.getElementById('mainCard');
+        const overlay = document.getElementById('overlay');
+        const fireworkAudio = document.getElementById('fireworkSound');
+
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8,
+                    y: (Math.random() - 0.5) * 8
+                };
+                this.alpha = 1;
+                this.friction = 0.95;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.01;
+            }
+        }
+
+        function createFirework(x, y) {
+            const colors = ['#ff4757', '#ffd700', '#2ecc71', '#a29bfe', '#ffffff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 40; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.fillStyle = 'rgba(26, 26, 26, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, i) => {
+                if (p.alpha > 0) {
+                    p.update();
+                    p.draw();
+                } else {
+                    particles.splice(i, 1);
+                }
+            });
+
+            if (Math.random() < 0.04) {
+                createFirework(Math.random() * canvas.width, Math.random() * canvas.height * 0.7);
+            }
+        }
+
+        function startExperience() {
+            overlay.style.opacity = '0';
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                if (fireworkAudio) {
+                    fireworkAudio.volume = 0.5;
+                    fireworkAudio.play().catch(e => console.log("Audio play blocked"));
+                }
+                animate();
+                spawnFlowers();
+            }, 800);
+        }
+
+        document.getElementById('cardContainer').addEventListener('click', () => {
+            card.classList.toggle('open');
+            if(card.classList.contains('open')) {
+                for(let i=0; i<8; i++) {
+                    setTimeout(() => {
+                        createFirework(
+                            window.innerWidth/2 + (Math.random()-0.5)*400, 
+                            window.innerHeight/2 + (Math.random()-0.5)*400
+                        );
+                    }, i * 150);
+                }
+            }
+        });
+
+        function resetCard() {
+            card.classList.remove('open');
+        }
+
+        function spawnFlowers() {
+            const symbols = ['🌸', '🌼', '✨', '❤️', '🧧'];
+            setInterval(() => {
+                const flower = document.createElement('div');
+                flower.className = 'flower';
+                flower.style.left = Math.random() * 100 + 'vw';
+                flower.style.top = '-50px';
+                flower.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                flower.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                flower.style.position = 'fixed';
+                flower.style.zIndex = '5';
+                flower.style.opacity = Math.random() * 0.5 + 0.5;
+                flower.style.transition = `transform ${Math.random() * 4 + 3}s linear, top ${Math.random() * 4 + 3}s linear`;
+                
+                document.body.appendChild(flower);
+
+                setTimeout(() => {
+                    flower.style.top = '110vh';
+                    flower.style.transform = `rotate(${Math.random() * 720}deg) translateX(${(Math.random() - 0.5) * 150}px)`;
+                }, 100);
+
+                setTimeout(() => {
+                    flower.remove();
+                }, 6000);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
